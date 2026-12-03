@@ -832,6 +832,44 @@ kbd {
     12px Consolas,
     monospace;
 }
+.matrix-board {
+  position: relative;
+}
+.matrix-grid {
+  display: grid;
+}
+.matrix-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  font:
+    12px Consolas,
+    monospace;
+  color: var(--muted);
+}
+.matrix-cell {
+  margin: 4px;
+  padding: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font:
+    16px Consolas,
+    monospace;
+}
+.matrix-axis {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.matrix-cross {
+  border: 3px solid var(--accent);
+  font-weight: bold;
+}
+.matrix-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .list-node rect {
   fill: var(--surface);
   stroke: var(--edge);

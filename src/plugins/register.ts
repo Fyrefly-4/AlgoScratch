@@ -7,6 +7,8 @@ import { linkedListPlugin } from './linked-list';
 import { validateList } from './linked-list/model';
 import { heapPlugin } from './heap';
 import { validateHeap } from './heap/model';
+import { matrixPlugin } from './matrix';
+import { validateMatrix } from './matrix/model';
 registerPlugin(arrayPlugin, (state) => {
   arrayPlugin.reduce(state, { type: 'validate' }, '');
 });
@@ -21,3 +23,4 @@ registerPlugin(binaryTreePlugin, (state) => {
 });
 registerPlugin(linkedListPlugin, validateList);
 registerPlugin(heapPlugin, validateHeap);
+registerPlugin(matrixPlugin, validateMatrix);
