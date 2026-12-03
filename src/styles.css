@@ -127,3 +127,13 @@ kbd { border:1px solid var(--border); padding:2px 5px; border-radius:4px; font-s
 .set-tags { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
 .set-tag { display:flex; gap:8px; align-items:center; border:1px solid var(--border); border-radius:8px; padding:7px; }
 .set-tag strong { font:14px Consolas,monospace; overflow-wrap:anywhere; }
+.tree-scroll { overflow:auto; max-height:360px; min-height:180px; background:radial-gradient(var(--border) .7px,transparent .7px); background-size:16px 16px; border:1px solid var(--border); border-radius:8px; margin-bottom:14px; }
+.tree-scroll svg { display:block; margin:auto; }
+.tree-edge { stroke:var(--edge); stroke-width:1.7; }
+.tree-node { cursor:pointer; }
+.tree-node circle { fill:var(--surface); stroke:var(--edge); stroke-width:1.7; }
+.tree-node:not(.color-none) circle { fill:currentColor; fill-opacity:.13; stroke:currentColor; }
+.tree-node text { fill:currentColor; font:14px Consolas,monospace; }
+.tree-node .tree-pointer { fill:currentColor; font:11px Consolas,monospace; }
+.tree-selected circle, .tree-node:focus circle { stroke:var(--accent); stroke-width:3; }
+.tree-editor { border-top:1px solid var(--border); padding-top:12px; }
