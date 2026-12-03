@@ -36,7 +36,7 @@ const object = (value: unknown): value is Record<string, unknown> => !!value && 
 function matchesShape(value: unknown, template: unknown): boolean {
   if (Array.isArray(template)) return Array.isArray(value);
   if (object(template)) return object(value) && Object.entries(template).every(([key, entry]) => key in value && matchesShape(value[key], entry));
-  return template === null ? value === null || typeof value === 'string' : typeof value === typeof template;
+  return template === null ? value === null || typeof value === 'string' || typeof value === 'number' : typeof value === typeof template;
 }
 export function parseWorkspace(raw: string): SavedWorkspace {
   let data: unknown;
