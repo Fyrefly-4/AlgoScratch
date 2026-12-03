@@ -31,6 +31,29 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
     };
   };
   const nodes = state.nodes.map((n) => (preview?.id === n.id ? { ...n, ...preview } : n));
+  // Nested loops have separate hit paths and labels. Expand the scrollable canvas
+  // as well so loops remain reachable when their node is near a canvas edge.
+  const loopCounts = new Map<number, number>();
+  const loops = new Map<number, { path: string; x: number; y: number }>();
+  let left = 0,
+    top = 0,
+    right = 640;
+  for (const e of state.edges) {
+    if (e.from !== e.to) continue;
+    const n = nodes.find((n) => n.id === e.from)!;
+    const index = loopCounts.get(n.id) ?? 0;
+    loopCounts.set(n.id, index + 1);
+    const radius = 65 + index * 20,
+      rise = 68 + index * 40;
+    loops.set(e.id, {
+      path: `M ${n.x - 16} ${n.y - 18} C ${n.x - radius} ${n.y - rise},${n.x + radius} ${n.y - rise},${n.x + 16} ${n.y - 18}`,
+      x: n.x,
+      y: n.y - 4.5 - rise * 0.75,
+    });
+    left = Math.min(left, n.x - radius - 12);
+    right = Math.max(right, n.x + radius + 12);
+    top = Math.min(top, n.y - rise - 16);
+  }
   const node = state.nodes.find((n) => n.id === selected),
     edge = state.edges.find((e) => e.id === selectedEdge);
   return (
@@ -52,9 +75,9 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
         <svg
           ref={svg}
           className="graph-canvas"
-          viewBox="0 0 640 420"
-          width={640}
-          height={420}
+          viewBox={`${left} ${top} ${right - left} ${420 - top}`}
+          width={right - left}
+          height={420 - top}
           aria-label="图画布"
           onPointerMove={(e) => {
             if (drag.current) setPreview(moved(e));
@@ -103,12 +126,12 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
               bend = lane * 42 * direction;
             const cx = (a.x + b.x) / 2 - dy * bend,
               cy = (a.y + b.y) / 2 + dx * bend;
-            const self = e.from === e.to;
-            const path = self
-              ? `M ${a.x - 16} ${a.y - 18} C ${a.x - 65} ${a.y - 68},${a.x + 65} ${a.y - 68},${a.x + 16} ${a.y - 18}`
-              : `M ${a.x + dx * 25} ${a.y + dy * 25} Q ${cx} ${cy} ${b.x - dx * 28} ${b.y - dy * 28}`;
-            const x = self ? a.x : (a.x + b.x) / 4 + cx / 2,
-              y = self ? a.y - 50 : (a.y + b.y) / 4 + cy / 2;
+            const loop = loops.get(e.id);
+            const path =
+              loop?.path ??
+              `M ${a.x + dx * 25} ${a.y + dy * 25} Q ${cx} ${cy} ${b.x - dx * 28} ${b.y - dy * 28}`;
+            const x = loop?.x ?? (a.x + b.x) / 4 + cx / 2,
+              y = loop?.y ?? (a.y + b.y) / 4 + cy / 2;
             return (
               <g
                 key={e.id}

@@ -3,6 +3,46 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { graphPlugin } from './index';
 import { parseInput } from './model';
+
+it.each([false, true])(
+  'separates parallel self-loop paths, weights and selection (directed=%s)',
+  (directed) => {
+    const state = parseInput('[[0,0,3],[0,0,7],[0,0,9]]');
+    state.directed = directed;
+    state.nodes[0].x = 30;
+    state.nodes[0].y = 40;
+    state.edges[0].color = 'red';
+    state.edges[1].color = 'green';
+    const dispatch = vi.fn();
+    render(<graphPlugin.Renderer state={state} dispatch={dispatch} />);
+    const groups = state.edges.map((e) => screen.getByLabelText(`边 ${e.id}: 0 到 0`));
+    expect(new Set(groups.map((g) => g.querySelector('.graph-line')!.getAttribute('d'))).size).toBe(
+      3,
+    );
+    expect(new Set(groups.map((g) => g.querySelector('text')!.getAttribute('y'))).size).toBe(3);
+    const [left, top, width, height] = screen
+      .getByLabelText('图画布')
+      .getAttribute('viewBox')!
+      .split(' ')
+      .map(Number);
+    for (const [i, group] of groups.entries()) {
+      const label = group.querySelector('text')!;
+      expect(Number(label.getAttribute('x'))).toBeGreaterThan(left);
+      expect(Number(label.getAttribute('x'))).toBeLessThan(left + width);
+      expect(Number(label.getAttribute('y'))).toBeGreaterThan(top);
+      expect(Number(label.getAttribute('y'))).toBeLessThan(top + height);
+      expect(group.querySelector('.graph-line')!.hasAttribute('marker-end')).toBe(directed);
+      fireEvent.click(group.querySelector('path')!);
+      expect((screen.getByLabelText('边新权值') as HTMLInputElement).value).toBe(
+        String(state.edges[i].weight),
+      );
+      expect(group.classList.contains('graph-edge-selected')).toBe(true);
+    }
+    expect(groups[0].classList.contains('color-red')).toBe(true);
+    expect(groups[1].classList.contains('color-green')).toBe(true);
+    expect(dispatch).not.toHaveBeenCalled();
+  },
+);
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
