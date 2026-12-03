@@ -2,7 +2,13 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { graphPlugin } from './index';
-import { parseInput } from './model';
+import { MAX_GRAPH_EDGES, parseInput } from './model';
+
+it('disables adding an edge at capacity', () => {
+  const state = parseInput(JSON.stringify(Array.from({ length: MAX_GRAPH_EDGES }, () => [0, 1])));
+  render(<graphPlugin.Renderer state={state} dispatch={vi.fn()} />);
+  expect((screen.getByRole('button', { name: '新增边' }) as HTMLButtonElement).disabled).toBe(true);
+});
 
 it.each([false, true])(
   'separates parallel self-loop paths, weights and selection (directed=%s)',

@@ -1,7 +1,15 @@
-import { useId, useRef, useState, type PointerEvent } from 'react';
+import { useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { DSPlugin, PluginRenderProps } from '../../core/types';
 import { ActionForm, ColorPicker, field, numberField } from '../shared';
-import { createInitialState, parseInput, reduce, type GraphState, type GraphOp } from './model';
+import {
+  createInitialState,
+  parseInput,
+  reduce,
+  MAX_GRAPH_EDGES,
+  type GraphState,
+  type GraphOp,
+} from './model';
+import { groupEdgeLanes } from './layout';
 function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
   const marker = useId();
   const svg = useRef<SVGSVGElement>(null);
@@ -31,6 +39,8 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
     };
   };
   const nodes = state.nodes.map((n) => (preview?.id === n.id ? { ...n, ...preview } : n));
+  const nodesById = new Map(nodes.map((n) => [n.id, n]));
+  const lanes = useMemo(() => groupEdgeLanes(state.edges), [state.edges]);
   // Nested loops have separate hit paths and labels. Expand the scrollable canvas
   // as well so loops remain reachable when their node is near a canvas edge.
   const loopCounts = new Map<number, number>();
@@ -40,7 +50,7 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
     right = 640;
   for (const e of state.edges) {
     if (e.from !== e.to) continue;
-    const n = nodes.find((n) => n.id === e.from)!;
+    const n = nodesById.get(e.from)!;
     const index = loopCounts.get(n.id) ?? 0;
     loopCounts.set(n.id, index + 1);
     const radius = 65 + index * 20,
@@ -113,12 +123,9 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
             </marker>
           </defs>
           {state.edges.map((e) => {
-            const a = nodes.find((n) => n.id === e.from)!,
-              b = nodes.find((n) => n.id === e.to)!;
-            const siblings = state.edges.filter(
-              (t) => (t.from === e.from && t.to === e.to) || (t.from === e.to && t.to === e.from),
-            );
-            const lane = siblings.findIndex((t) => t.id === e.id) - (siblings.length - 1) / 2;
+            const a = nodesById.get(e.from)!,
+              b = nodesById.get(e.to)!;
+            const lane = lanes.get(e.id)!;
             const length = Math.hypot(b.x - a.x, b.y - a.y) || 1,
               dx = (b.x - a.x) / length,
               dy = (b.y - a.y) / length;
@@ -260,7 +267,9 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
           aria-label="新边权值"
           placeholder="权值（可空）"
         />
-        <button disabled={!state.nodes.length}>新增边</button>
+        <button disabled={!state.nodes.length || state.edges.length >= MAX_GRAPH_EDGES}>
+          新增边
+        </button>
       </ActionForm>
       <div className="pointer-row">
         <select
@@ -312,7 +321,7 @@ function Renderer({ state, dispatch }: PluginRenderProps<GraphState, GraphOp>) {
         </div>
       )}
       <p className="hint">
-        拖拽节点调整位置，松开记录一步。包含孤立节点可导入{' '}
+        每张图最多 {MAX_GRAPH_EDGES} 条边。 拖拽节点调整位置，松开记录一步。包含孤立节点可导入{' '}
         {'{"n":5,"edges":[[0,1],[1,2]],"directed":true}'}。
       </p>
     </>

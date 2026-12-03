@@ -1,5 +1,10 @@
 import type { HighlightColor, ReduceResult } from '../../core/types';
 import { assert, isColor, isRecord, readJSON } from '../shared';
+export const MAX_GRAPH_EDGES = 500;
+function checkEdgeCount(edges: unknown): void {
+  assert(Array.isArray(edges), '图边列表格式无效');
+  assert(edges.length <= MAX_GRAPH_EDGES, `每张图最多 ${MAX_GRAPH_EDGES} 条边`);
+}
 export interface GraphNode {
   id: number;
   x: number;
@@ -50,6 +55,7 @@ export function layoutNodes(nodes: GraphNode[]) {
 export function parseInput(raw: string): GraphState {
   const data = readJSON(raw);
   const edges = isRecord(data) ? data.edges : data;
+  checkEdgeCount(edges);
   assert(
     Array.isArray(edges) &&
       edges.every(
@@ -87,6 +93,7 @@ export function parseInput(raw: string): GraphState {
   return s;
 }
 export function validateGraph(s: GraphState) {
+  checkEdgeCount(s.edges);
   assert(
     Array.isArray(s.nodes) &&
       s.nodes.length <= 100 &&
@@ -193,6 +200,7 @@ export function reduce(state: GraphState, op: GraphOp, title: string): ReduceRes
       log = `节点 ${op.id} 角标：${op.text}`;
       break;
     case 'addEdge':
+      assert(s.edges.length < MAX_GRAPH_EDGES, `每张图最多 ${MAX_GRAPH_EDGES} 条边`);
       assert(
         s.nodes.some((n) => n.id === op.from) &&
           s.nodes.some((n) => n.id === op.to) &&
