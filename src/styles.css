@@ -870,6 +870,34 @@ kbd {
   inset: 0;
   pointer-events: none;
 }
+.graph-canvas {
+  touch-action: none;
+  user-select: none;
+}
+.graph-edge {
+  cursor: pointer;
+}
+.graph-line {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.graph-edge.color-none {
+  color: var(--edge);
+}
+.graph-edge-selected .graph-line,
+.graph-edge:focus .graph-line {
+  stroke-width: 4;
+}
+.graph-weight,
+.graph-badge {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 5;
+  paint-order: stroke;
+  font:
+    13px Consolas,
+    monospace;
+}
 .list-node rect {
   fill: var(--surface);
   stroke: var(--edge);

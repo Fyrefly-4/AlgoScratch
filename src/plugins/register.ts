@@ -9,6 +9,8 @@ import { heapPlugin } from './heap';
 import { validateHeap } from './heap/model';
 import { matrixPlugin } from './matrix';
 import { validateMatrix } from './matrix/model';
+import { graphPlugin } from './graph';
+import { validateGraph } from './graph/model';
 registerPlugin(arrayPlugin, (state) => {
   arrayPlugin.reduce(state, { type: 'validate' }, '');
 });
@@ -24,3 +26,4 @@ registerPlugin(binaryTreePlugin, (state) => {
 registerPlugin(linkedListPlugin, validateList);
 registerPlugin(heapPlugin, validateHeap);
 registerPlugin(matrixPlugin, validateMatrix);
+registerPlugin(graphPlugin, validateGraph);
