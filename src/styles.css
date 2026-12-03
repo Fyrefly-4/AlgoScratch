@@ -110,3 +110,10 @@ kbd { border:1px solid var(--border); padding:2px 5px; border-radius:4px; font-s
 .dark .color-amber { background:#4d4027!important; color:#f3d58c!important; border-color:#8a723d!important; }
 .dark .color-red { background:#542d3b!important; color:#ffc0cc!important; border-color:#945264!important; }
 .dark .color-purple { background:#3f3059!important; color:#d9bdf9!important; border-color:#785a9c!important; }
+.linear-cells { display:flex; gap:10px; min-width:max-content; align-items:flex-start; }
+.linear-column { text-align:center; min-width:66px; }
+.linear-column .cell { width:auto; max-width:150px; padding:8px 12px; }
+.linear-column>small { display:block; margin-top:7px; }
+.end-marker { display:block; height:23px; color:var(--accent); font:10px Consolas,monospace; }
+.recent { box-shadow:inset 0 0 0 2px var(--accent); }
+.operation-row { margin-top:10px; }
