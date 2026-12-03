@@ -216,8 +216,16 @@ export function createWorkspaceStore(storage?: StoragePort) {
     };
   });
   let writing = false;
-  store.subscribe((state) => {
+  store.subscribe((state, previous) => {
     if (!storage || writing) return;
+    // Notifications are transient UI state, not a request to replace saved data.
+    if (
+      state.timeline === previous.timeline &&
+      state.currentStep === previous.currentStep &&
+      state.theme === previous.theme &&
+      state.version === previous.version
+    )
+      return;
     writing = true;
     try {
       storage.setItem(STORAGE_KEY, state.exportJSON());

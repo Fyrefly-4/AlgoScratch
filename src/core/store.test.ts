@@ -95,6 +95,44 @@ describe('timeline engine', () => {
     store.getState().addPanel('test-counter');
     expect(store.getState().error).toContain('保存失败');
   });
+  it.each(['broken JSON', '{"version":999}'])(
+    'preserves rejected records when dismissing %s',
+    (raw) => {
+      const memory = new Map([[STORAGE_KEY, raw]]);
+      let writes = 0;
+      const store = createWorkspaceStore({
+        getItem: (key) => memory.get(key) ?? null,
+        setItem: (key, value) => {
+          writes++;
+          memory.set(key, value);
+        },
+      });
+      expect(store.getState().error).toContain('读取失败');
+      store.getState().clearError();
+      store.getState().goTo(0);
+      expect(store.getState().error).toBeNull();
+      expect(memory.get(STORAGE_KEY)).toBe(raw);
+      expect(writes).toBe(0);
+      store.getState().addPanel('test-counter');
+      expect(writes).toBe(1);
+      expect(memory.get(STORAGE_KEY)).toBe(store.getState().exportJSON());
+    },
+  );
+  it('dismisses a write failure without attempting another persistence write', () => {
+    let writes = 0;
+    const store = createWorkspaceStore({
+      getItem: () => null,
+      setItem: () => {
+        writes++;
+        throw new Error('quota');
+      },
+    });
+    store.getState().addPanel('test-counter');
+    expect(store.getState().error).toContain('保存失败');
+    store.getState().clearError();
+    expect(writes).toBe(1);
+    expect(store.getState().error).toBeNull();
+  });
   it('records delete, reset, import, layout and rename as reversible operations', () => {
     const { store, id } = setup();
     store.getState().importPanel(id, '42');
