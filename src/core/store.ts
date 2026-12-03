@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { getPlugin } from './registry';
+import { getPlugin, validatePluginState } from './registry';
 import type { PanelInstance, TimelineSnapshot } from './types';
 
 export const STORAGE_KEY = 'algoscratch.v1';
@@ -31,8 +31,8 @@ export const makePanel = (type: string, title?: string, state?: unknown): PanelI
   return { id: id(), type, title: title ?? plugin.label, span: 1, collapsed: false, state: state ?? plugin.createInitialState() };
 };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-// Validate serialized state against the plugin's initial shape. Empty collections are
-// additionally exercised by a renderer-safe roundtrip in each plugin's own reducer.
+// Generic shape validation plus optional registry validators keep the DSPlugin
+// protocol independent of persistence validation operations.
 function matchesShape(value: unknown, template: unknown): boolean {
   if (Array.isArray(template)) return Array.isArray(value);
   if (object(template)) return object(value) && Object.entries(template).every(([key, entry]) => key in value && matchesShape(value[key], entry));
@@ -48,13 +48,12 @@ export function parseWorkspace(raw: string): SavedWorkspace {
     snapshotIds.add(step.id);
     const panelIds = new Set<string>();
     for (const panel of step.panels) {
-      if (!object(panel) || typeof panel.id !== 'string' || panelIds.has(panel.id) || typeof panel.type !== 'string' || typeof panel.title !== 'string' || ![1, 2].includes(Number(panel.span)) || typeof panel.collapsed !== 'boolean') throw new Error('面板格式无效');
+      if (!object(panel) || typeof panel.id !== 'string' || panelIds.has(panel.id) || typeof panel.type !== 'string' || typeof panel.title !== 'string' || (panel.span !== 1 && panel.span !== 2) || typeof panel.collapsed !== 'boolean') throw new Error('面板格式无效');
       panelIds.add(panel.id);
       const plugin = getPlugin(panel.type);
       if (!matchesShape(panel.state, plugin.createInitialState())) throw new Error(`[${panel.title}] 状态格式无效`);
-      // A no-op operation is part of our internal validation boundary, not DSPlugin.
-      const result = plugin.reduce(copy(panel.state), { type: 'validate' }, panel.title);
-      if ('steps' in result) throw new Error('无效的校验结果');
+      try { validatePluginState(panel.type, copy(panel.state)); }
+      catch (error) { throw new Error(`[${panel.title}] 状态格式无效：${error instanceof Error ? error.message : '请检查文件内容'}`); }
     }
   }
   return data as unknown as SavedWorkspace;
