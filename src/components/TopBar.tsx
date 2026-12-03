@@ -36,13 +36,21 @@ export function TopBar({ onLogs, logsOpen }: { onLogs: () => void; logsOpen: boo
           }}
         >
           <option value="">＋ 添加结构</option>
-          <optgroup label="Phase 1">
-            {listPlugins().map((p) => (
-              <option key={p.type} value={p.type}>
-                {p.label}
-              </option>
-            ))}
-          </optgroup>
+          {['Phase 1', 'Phase 2'].map((phase) => (
+            <optgroup key={phase} label={phase}>
+              {listPlugins()
+                .filter(
+                  (p) =>
+                    ['linked-list', 'heap', 'matrix', 'graph'].includes(p.type) ===
+                    (phase === 'Phase 2'),
+                )
+                .map((p) => (
+                  <option key={p.type} value={p.type}>
+                    {p.label}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
         </select>
         <select
           aria-label="场景预设"
