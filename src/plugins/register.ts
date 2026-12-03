@@ -3,7 +3,15 @@ import { arrayPlugin } from './array';
 import { linearPlugin } from './linear';
 import { hashmapPlugin } from './hashmap';
 import { binaryTreePlugin } from './binary-tree';
-registerPlugin(arrayPlugin, state => { arrayPlugin.reduce(state, { type:'validate' }, ''); });
-registerPlugin(linearPlugin, state => { linearPlugin.reduce(state, { type:'validate' }, ''); });
-registerPlugin(hashmapPlugin, state => { hashmapPlugin.reduce(state, { type:'validate' }, ''); });
-registerPlugin(binaryTreePlugin, state => { binaryTreePlugin.reduce(state, { type:'validate' }, ''); });
+registerPlugin(arrayPlugin, (state) => {
+  arrayPlugin.reduce(state, { type: 'validate' }, '');
+});
+registerPlugin(linearPlugin, (state) => {
+  linearPlugin.reduce(state, { type: 'validate' }, '');
+});
+registerPlugin(hashmapPlugin, (state) => {
+  hashmapPlugin.reduce(state, { type: 'validate' }, '');
+});
+registerPlugin(binaryTreePlugin, (state) => {
+  binaryTreePlugin.reduce(state, { type: 'validate' }, '');
+});

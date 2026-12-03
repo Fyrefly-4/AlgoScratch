@@ -7,7 +7,9 @@ export function registerPlugin<S, O>(plugin: DSPlugin<S, O>, validateState?: (st
   plugins.set(plugin.type, plugin as unknown as DSPlugin);
   if (validateState) validators.set(plugin.type, validateState as (state: unknown) => void);
 }
-export function validatePluginState(type: string, state: unknown) { validators.get(type)?.(state); }
+export function validatePluginState(type: string, state: unknown) {
+  validators.get(type)?.(state);
+}
 export function getPlugin(type: string): DSPlugin {
   const plugin = plugins.get(type);
   if (!plugin) throw new Error(`不支持的数据结构：${type}`);
