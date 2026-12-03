@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DSPlugin, PluginRenderProps, HighlightColor } from '../../core/types';
 import { ActionForm, ColorPicker, field, numberField, parseScalar, showValue } from '../shared';
 import {
@@ -14,6 +14,10 @@ function Renderer({ state, dispatch }: PluginRenderProps<ArrayState, ArrayOp>) {
   const [jump, setJump] = useState('');
   const [color, setColor] = useState<HighlightColor>('blue');
   const [rangeColor, setRangeColor] = useState<HighlightColor>('green');
+  const jumpExists = state.pointers.some((pointer) => pointer.name === jump);
+  useEffect(() => {
+    if (jump && !jumpExists) setJump('');
+  }, [jump, jumpExists]);
   const selectedItem = selected === null ? undefined : state.items[selected];
   const endpoint = (raw: string) => (/^\d+$/.test(raw) ? Number(raw) : raw);
   return (
@@ -31,7 +35,7 @@ function Renderer({ state, dispatch }: PluginRenderProps<ArrayState, ArrayOp>) {
                 aria-label={`元素 ${index}：${showValue(item.value)}`}
                 className={`cell color-${item.color} ${selected === index ? 'chosen' : ''}`}
                 onClick={() => {
-                  if (jump) dispatch({ type: 'move', name: jump, index });
+                  if (jump && jumpExists) dispatch({ type: 'move', name: jump, index });
                   else setSelected(index);
                 }}
               >
