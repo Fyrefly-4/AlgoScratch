@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { DSPlugin, PluginRenderProps } from '../../core/types';
 import { ActionForm, ColorPicker, field, parseScalar, showValue } from '../shared';
 import { createInitialState, parseInput, reduce, type ListState, type ListOp } from './model';
@@ -9,6 +9,10 @@ function Renderer({ state, dispatch }: PluginRenderProps<ListState, ListOp>) {
   const [connecting, setConnecting] = useState<string | null>(null);
   const node = state.nodes.find((n) => n.id === selected);
   const source = state.nodes.find((n) => n.id === connecting);
+  useEffect(() => {
+    if (!source) setConnecting(null);
+    if (!node) setSelected(null);
+  }, [source, node]);
   const nodes = [...state.nodes].sort((a, b) =>
     a.id === state.dummy ? -1 : b.id === state.dummy ? 1 : 0,
   );
@@ -45,6 +49,13 @@ function Renderer({ state, dispatch }: PluginRenderProps<ListState, ListOp>) {
             const target = nodes.findIndex((t) => t.id === n.next);
             const end = 30 + target * 140;
             const direct = target === i + 1;
+            const select = () => {
+              if (source) {
+                dispatch({ type: 'connect', id: source.id, target: n.id });
+                setConnecting(null);
+              }
+              setSelected(n.id);
+            };
             return (
               <g key={n.id}>
                 {target >= 0 ? (
@@ -75,16 +86,13 @@ function Renderer({ state, dispatch }: PluginRenderProps<ListState, ListOp>) {
                   role="button"
                   tabIndex={0}
                   aria-label={`节点 ${n.value} (${n.id})`}
-                  onClick={() => {
-                    if (source) {
-                      dispatch({ type: 'connect', id: source.id, target: n.id });
-                      setConnecting(null);
-                    }
-                    setSelected(n.id);
-                  }}
+                  onClick={select}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter')
-                      e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      select();
+                    }
                   }}
                 >
                   <title>{String(n.value)}</title>
