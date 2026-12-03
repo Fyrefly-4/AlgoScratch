@@ -205,6 +205,12 @@ export function reduce(state: TreeState, op: TreeOp, title: string): ReduceResul
 export function layoutTree(state: TreeState) {
   const positions = new Map<string, { x: number; y: number }>();
   const nodes = new Map(state.nodes.map((n) => [n.id, n]));
+  const pointerCounts = new Map<string, number>();
+  for (const pointer of state.pointers) {
+    pointerCounts.set(pointer.nodeId, (pointerCounts.get(pointer.nodeId) ?? 0) + 1);
+  }
+  const maxLabels = Math.max(0, ...pointerCounts.values());
+  const rowHeight = Math.max(105, 75 + maxLabels * 15);
   const stack: { id: string; depth: number; visit: boolean }[] = state.root
     ? [{ id: state.root, depth: 0, visit: false }]
     : [];
@@ -214,7 +220,7 @@ export function layoutTree(state: TreeState) {
     const task = stack.pop()!;
     const node = nodes.get(task.id)!;
     if (task.visit) {
-      positions.set(node.id, { x: 55 + column++ * 90, y: 45 + task.depth * 105 });
+      positions.set(node.id, { x: 55 + column++ * 90, y: 45 + task.depth * rowHeight });
       maxDepth = Math.max(maxDepth, task.depth);
       continue;
     }
@@ -225,6 +231,6 @@ export function layoutTree(state: TreeState) {
   return {
     positions,
     width: Math.max(300, state.nodes.length * 90 + 20),
-    height: Math.max(160, maxDepth * 105 + 110),
+    height: Math.max(160, maxDepth * rowHeight + 110 + maxLabels * 15),
   };
 }

@@ -27,6 +27,18 @@ describe('LeetCode tree parser', () => {
   );
 });
 describe('tree reducer and layout', () => {
+  it('reserves vertical space for multiple pointer labels', () => {
+    let state = parseInput('[1,2]');
+    for (let i = 0; i < 8; i++) {
+      state = reduce(
+        state,
+        { type: 'pointer', id: 'n0', name: `p${i}`, color: 'blue' },
+        't',
+      ).nextState;
+    }
+    const { positions } = layoutTree(state);
+    expect(positions.get('n1')!.y - positions.get('n0')!.y).toBeGreaterThan(40 + 7 * 15 + 24);
+  });
   it('edits, adds children and marks immutably', () => {
     const initial = parseInput('[1]');
     const before = JSON.stringify(initial);
