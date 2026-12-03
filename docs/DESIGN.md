@@ -1,7 +1,8 @@
 # AlgoScratch — 数据结构模拟器设计文档
 
 > **项目定位**：面向刷题（LeetCode / 算法原型推演）的交互式算法草稿纸。  
-> **核心目标**：在写代码前的思路推演阶段替代人脑和草稿纸，支持多数据结构同屏联动、LeetCode 样例零门槛导入、全操作时间轴回放与分叉推演。
+> **核心目标**：在写代码前的思路推演阶段替代人脑和草稿纸，支持多数据结构同屏联动、LeetCode 样例零门槛导入、全操作时间轴回放与分叉推演。  
+> **当前状态**：Phase 1（MVP）与 Phase 2 共 8 个数据结构插件均已完成并交付。
 
 ---
 
@@ -43,8 +44,10 @@
 
 ```text
 AlgoScratch/
-├── DESIGN.md                   # 本文档（产品与架构规范）
-├── ACCEPTANCE.md               # 里程碑与验收清单
+├── README.md                   # 项目说明与快速上手
+├── docs/
+│   ├── DESIGN.md               # 本文档（产品与架构规范）
+│   └── ACCEPTANCE.md           # 里程碑与验收清单
 ├── package.json
 ├── vite.config.ts
 ├── tsconfig.json
