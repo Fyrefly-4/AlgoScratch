@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { DSPlugin, PluginRenderProps } from '../../core/types';
 import { ActionForm, ColorPicker, field, numberField } from '../shared';
 import {
@@ -16,6 +16,12 @@ function Renderer({ state, dispatch }: PluginRenderProps<MatrixState, MatrixOp>)
   const [selected, setSelected] = useState<Position | null>(null);
   const [sources, setSources] = useState(false);
   const cell = selected ? state.cells[selected[0]]?.[selected[1]] : undefined;
+  useEffect(() => {
+    if (!cell) {
+      setSelected(null);
+      setSources(false);
+    }
+  }, [cell]);
   const width = 44 + state.columns * 80;
   const height = 40 + state.cells.length * 60;
   return (
