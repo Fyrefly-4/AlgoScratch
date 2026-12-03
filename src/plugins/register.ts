@@ -5,6 +5,8 @@ import { hashmapPlugin } from './hashmap';
 import { binaryTreePlugin } from './binary-tree';
 import { linkedListPlugin } from './linked-list';
 import { validateList } from './linked-list/model';
+import { heapPlugin } from './heap';
+import { validateHeap } from './heap/model';
 registerPlugin(arrayPlugin, (state) => {
   arrayPlugin.reduce(state, { type: 'validate' }, '');
 });
@@ -18,3 +20,4 @@ registerPlugin(binaryTreePlugin, (state) => {
   binaryTreePlugin.reduce(state, { type: 'validate' }, '');
 });
 registerPlugin(linkedListPlugin, validateList);
+registerPlugin(heapPlugin, validateHeap);
