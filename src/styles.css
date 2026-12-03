@@ -826,3 +826,24 @@ kbd {
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
+.svg-label {
+  fill: var(--muted);
+  font:
+    12px Consolas,
+    monospace;
+}
+.list-node rect {
+  fill: var(--surface);
+  stroke: var(--edge);
+  stroke-width: 1.7;
+}
+.list-node:not(.color-none) rect {
+  fill: currentColor;
+  fill-opacity: 0.13;
+  stroke: currentColor;
+}
+.list-node.tree-selected rect,
+.list-node:focus rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
